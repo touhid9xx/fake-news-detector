@@ -54,6 +54,7 @@ async def test_container(
         settings=test_settings,
         redis_client=fake_redis,
         model_registry=Mock(),
+        predictor=Mock(),
     )
 
 

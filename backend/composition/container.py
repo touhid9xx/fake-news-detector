@@ -6,6 +6,7 @@ import redis.asyncio as redis
 
 from core.config import Settings
 from infrastructure.external.model_registry import ModelRegistry
+from infrastructure.external.torch_predictor import TorchPredictorAdapter
 
 
 @dataclass
@@ -15,6 +16,7 @@ class Container:
     settings: Settings
     redis_client: redis.Redis
     model_registry: ModelRegistry
+    predictor: TorchPredictorAdapter
 
     async def dispose(self) -> None:
         await self.redis_client.aclose()
@@ -36,10 +38,15 @@ async def build_container(settings: Settings) -> Container:
     try:
         registry.load()
     except (FileNotFoundError, ValueError) as e:
-        # Fail soft: container still built, readyz reports not_loaded
-        # In B3 predictor will raise PredictionError if called without model
         import logging
 
         logging.getLogger(__name__).warning("model_load_failed", extra={"error": str(e)})
 
-    return Container(settings=settings, redis_client=redis_client, model_registry=registry)
+    predictor = TorchPredictorAdapter(registry)
+
+    return Container(
+        settings=settings,
+        redis_client=redis_client,
+        model_registry=registry,
+        predictor=predictor,
+    )
