@@ -1,0 +1,32 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# Artifacts & data
+backend/artifacts/*
+!backend/artifacts/.gitkeep
+!backend/artifacts/README.md
+backend/data/*
+!backend/data/.gitkeep
+!backend/data/README.md
+
+# Environment
+.env
+.env.local
+*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
