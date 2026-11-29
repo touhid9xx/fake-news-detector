@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
+from unittest.mock import Mock
 
 import pytest
 import pytest_asyncio
@@ -45,9 +46,15 @@ async def fake_redis() -> AsyncIterator[fakeredis_aioredis.FakeRedis]:
 
 
 @pytest.fixture
-def test_container(test_settings: Settings, fake_redis) -> Container:
+async def test_container(
+    test_settings: Settings, fake_redis: fakeredis_aioredis.FakeRedis
+) -> Container:
     """Container wired to fakeredis — used by route tests."""
-    return Container(settings=test_settings, redis_client=fake_redis)
+    return Container(
+        settings=test_settings,
+        redis_client=fake_redis,
+        model_registry=Mock(),
+    )
 
 
 @pytest_asyncio.fixture

@@ -3,12 +3,13 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from composition.lifespan import app_lifespan
 from core.config import Settings
+from infrastructure.external.model_registry import ModelRegistry
 from interfaces.api.v1.routes_health import router as health_router
 from interfaces.errors import register_exception_handlers
 from interfaces.middleware.request_id import RequestIDMiddleware
 
 
-def create_app(settings: Settings) -> FastAPI:
+def create_app(settings: Settings, model_registry: ModelRegistry | None = None) -> FastAPI:
     """App factory. Tests call this with test Settings."""
     app = FastAPI(
         title="Fake News Detector",
@@ -16,7 +17,7 @@ def create_app(settings: Settings) -> FastAPI:
         lifespan=app_lifespan,
     )
     app.state.settings = settings
-
+    app.state.model_registry = model_registry
     origins = settings.cors_origins_list
     if origins:
         app.add_middleware(
