@@ -35,6 +35,7 @@ export function ConfidenceMeter({
       </div>
       <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
         <motion.div
+          key={value ?? "empty"}
           initial={{ width: 0 }}
           animate={{ width: `${pct}%` }}
           transition={{ duration: 0.7, ease: "easeOut" }}

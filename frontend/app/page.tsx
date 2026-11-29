@@ -2,14 +2,28 @@
 
 import { motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
+import { useState } from "react";
 
 import { DetectorForm } from "@/components/detector/detector-form";
 import { VerdictCard } from "@/components/detector/verdict-card";
 import { SkeletonToggle } from "@/components/dev/skeleton-toggle";
+import type { CheckResponse } from "@/lib/schemas/check";
 import { useUiStore } from "@/lib/stores/ui-store";
+
+type VerdictState =
+  | { state: "empty" }
+  | { state: "loading" }
+  | { state: "success"; result: CheckResponse }
+  | { state: "error"; message: string };
 
 export default function HomePage() {
   const showSkeletonPreview = useUiStore((s) => s.showSkeletonPreview);
+  const [verdict, setVerdict] = useState<VerdictState>({ state: "empty" });
+
+  // When skeleton preview is on, it overrides the real verdict state
+  const displayed = showSkeletonPreview
+    ? { state: "loading" as const }
+    : verdict;
 
   return (
     <div className="space-y-10">
@@ -39,8 +53,11 @@ export default function HomePage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <DetectorForm />
-        <VerdictCard state={showSkeletonPreview ? "loading" : "empty"} />
+        <DetectorForm
+          onResult={(result) => setVerdict({ state: "success", result })}
+          onError={(message) => setVerdict({ state: "error", message })}
+        />
+        <VerdictCard {...displayed} />
       </div>
     </div>
   );
