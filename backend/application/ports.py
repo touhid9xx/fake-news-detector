@@ -8,20 +8,21 @@ from domain.value_objects import Article, Prediction
 
 
 class ModelRegistryPort(Protocol):
-    """Provides access to the loaded model, vocabulary, and metadata."""
-
-    def get(self) -> tuple[Any, dict[str, int], dict[str, Any]]:
-        """Return (model, vocab, metadata). Model is opaque to application."""
-        ...
-
-    def is_loaded(self) -> bool:
-        """True if artifacts were loaded successfully."""
-        ...
+    def get(self) -> tuple[Any, dict[str, int], dict[str, Any]]: ...
+    def is_loaded(self) -> bool: ...
 
 
 class PredictorPort(Protocol):
-    """Produces a Prediction from an Article. Implemented by adapters."""
+    async def predict(self, article: Article) -> Prediction: ...
 
-    async def predict(self, article: Article) -> Prediction:
-        """Classify the article. Raises PredictionError on failure."""
+
+class CachePort(Protocol):
+    """Caches predictions by article fingerprint."""
+
+    async def get(self, fingerprint: str) -> Prediction | None:
+        """Return cached prediction or None on miss."""
+        ...
+
+    async def set(self, fingerprint: str, prediction: Prediction, ttl_seconds: int) -> None:
+        """Store prediction. Failures are logged but not raised."""
         ...

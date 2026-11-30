@@ -23,15 +23,14 @@ async def readyz(request: Request) -> JSONResponse:
     except Exception:
         pass
 
-    model_ok = container.model_registry.is_loaded()
-    all_ok = redis_ok and model_ok
+    model_ok = container.model_registry is not None and container.model_registry.is_loaded()
 
+    status = "ok" if (redis_ok and model_ok) else "degraded"
     return JSONResponse(
-        status_code=200 if all_ok else 503,
-        content={
-            "status": "ok" if all_ok else "degraded",
-            "redis": "ok" if redis_ok else "unreachable",
-            "model": "loaded" if model_ok else "not_loaded",
+        {
+            "status": status,
+            "redis": "ok" if redis_ok else "down",
+            "model": "ok" if model_ok else "not_loaded",
             "request_id": request_id,
-        },
+        }
     )
