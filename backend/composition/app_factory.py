@@ -32,7 +32,9 @@ def create_app(settings: Settings) -> FastAPI:
     app.add_middleware(RequestIDMiddleware)
     register_exception_handlers(app)
 
-    app.include_router(health_router, prefix="/api/v1")
+    # Root-level liveness/readiness — orchestrator probes (spec Rule 25).
+    app.include_router(health_router)
+    # Versioned business routes — spec Rule 15.
     app.include_router(check_router, prefix="/api/v1")
 
     return app

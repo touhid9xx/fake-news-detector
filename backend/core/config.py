@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     )
 
     environment: str = "development"
+    debug: bool = False
     redis_url: str = "redis://localhost:6389/0"
     redis_results_url: str = "redis://localhost:6389/1"
     redis_timeout_seconds: float = 2.0
